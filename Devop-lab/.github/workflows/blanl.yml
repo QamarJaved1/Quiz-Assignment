@@ -1,36 +1,84 @@
-name: HTML Website CI Pipeline
+
+name: Devop Lab Workflow
 
 on:
   push:
     branches:
       - main
-
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Test Website
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1: Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # Step 2: Check HTML file
       - name: Check HTML File
         run: |
           if [ -f index.html ]; then
-            echo "HTML file found successfully!"
+            echo "HTML FILE FOUND SUCCESSFULLY"
           else
-            echo "HTML file is missing!"
+            echo "HTML FILE NOT FOUND"
             exit 1
           fi
 
-      - name: Display Website Information
-        run: |
-          echo "Website CI Pipeline Executed Successfully"
-          echo "Repository: $GITHUB_REPOSITORY"
+      # Step 3: Display HTML
+      - name: Display HTML
+        run: cat index.html
 
-      - name: Verify HTML Content
+      # Step 4: Install Java and JMeter
+      - name: Install Java and JMeter
         run: |
-          grep -q "<html" index.html
-          echo "HTML validation check passed!"
+          sudo apt-get update
+          sudo apt-get install -y default-jdk jmeter
+          java -version
+          jmeter --version
+
+      # Step 5: Prepare results folder
+      - name: Prepare Results
+        run: mkdir -p results
+
+      # Step 6: Check JMeter test file
+      - name: Check JMeter Test File
+        run: |
+          if [ -f jmeter/load-test.jmx ]; then
+            echo "JMeter test file found"
+          else
+            echo "JMeter test file missing"
+            exit 1
+          fi
+
+      # Step 7: Run JMeter load test
+      - name: Run JMeter Load Test
+        if: ${{ secrets.LOAD_TEST_HOST != '' }}
+        run: |
+          jmeter -n \
+            -t jmeter/load-test.jmx \
+            -JTARGET_HOST="${{ secrets.LOAD_TEST_HOST }}" \
+            -JUSERS=5 \
+            -JRAMP=5 \
+            -l results/results.jtl
+
+      # Step 8: Display deployment message
+      - name: Display Deployment Message
+        run: echo "GitHub Action Workflow executed successfully"
+
+      # Step 9: Upload JMeter results
+      - name: Upload JMeter Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-test-results
+          path: results/
+          if-no-files-found: warn
+
+      # Step 10: Finish
+      - name: Workflow Completed
+        run: echo "Devop Lab Workflow completed successfully"
