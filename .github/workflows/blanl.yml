@@ -1,40 +1,45 @@
-# This is a basic workflow to help you get started with Actions
+
+# Basic GitHub Actions Workflow
 
 name: Devop Lab Workflow
 
 # Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
-    branches: [ "main" ]
- 
+    branches:
+      - main
 
-  # Allows you to run this workflow manually from the Actions tab
+  # Allows manual execution from Actions tab
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+# Workflow permissions
+permissions:
+  contents: read
+
+# Jobs
 jobs:
-  # This workflow contains a single job called "build"
   build:
-    # The type of runner that the job will run on
     runs-on: ubuntu-latest
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - name: Checkout Respository
-      - uses: actions/checkout@v4
+      # Step 1: Checkout Repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      # Runs a single command using the runners shell
-      - name: Check HTML FILE
+      # Step 2: Check HTML File
+      - name: Check HTML File
         run: |
-        if [ -f index.html \ ; then
-          echo "HTML FILE FOUND SUCCESSFUL"
-        else 
-          echo "HTML FILE NOT FOUND"
-          exit 1
-        fi
+          if [ -f index.html ]; then
+            echo "HTML FILE FOUND SUCCESSFULLY"
+          else
+            echo "HTML FILE NOT FOUND"
+            exit 1
+          fi
 
-      # Runs a set of commands using the runners shell
+      # Step 3: Display HTML
+      - name: Display HTML
+        run: cat index.html
+
+      # Step 4: Display Deployment Message
       - name: Display Deployment Message
-        run: echo "GITHUB Action Workflow execute Successfully"
+        run: echo "GITHUB Action Workflow executed successfully"
