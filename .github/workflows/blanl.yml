@@ -19,13 +19,21 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # Step 2: Check HTML file
-      - name: Check HTML File
+           - name: Debug and Find HTML File
         run: |
+          echo "Current directory:"
+          pwd
+
+          echo "Repository contents:"
+          ls -la
+
+          echo "Searching for index.html:"
+          find . -type f -iname "index.html"
+
           if [ -f index.html ]; then
             echo "HTML FILE FOUND SUCCESSFULLY"
           else
-            echo "HTML FILE NOT FOUND"
+            echo "HTML FILE NOT FOUND IN ROOT"
             exit 1
           fi
 
