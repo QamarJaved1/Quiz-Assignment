@@ -1,22 +1,16 @@
 
-# Basic GitHub Actions Workflow
-
 name: Devop Lab Workflow
 
-# Controls when the workflow will run
 on:
   push:
     branches:
       - main
 
-  # Allows manual execution from Actions tab
   workflow_dispatch:
 
-# Workflow permissions
 permissions:
   contents: read
 
-# Jobs
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,6 +34,56 @@ jobs:
       - name: Display HTML
         run: cat index.html
 
-      # Step 4: Display Deployment Message
+      # Step 4: Install Java and JMeter
+      - name: Install Java and JMeter
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y default-jdk jmeter
+
+          echo "Java installed successfully"
+          java -version
+
+          echo "JMeter installed successfully"
+          jmeter --version
+
+      # Step 5: Create Results Folder
+      - name: Prepare Results
+        run: mkdir -p results
+
+      # Step 6: Check JMeter Test File
+      - name: Check JMeter Test File
+        run: |
+          if [ -f jmeter/load-test.jmx ]; then
+            echo "JMeter test file found"
+          else
+            echo "JMeter test file not found"
+            exit 1
+          fi
+
+      # Step 7: Run JMeter Load Test
+      - name: Run JMeter Load Test
+        if: ${{ secrets.LOAD_TEST_HOST != '' }}
+        run: |
+          jmeter -n \
+            -t jmeter/load-test.jmx \
+            -JTARGET_HOST="${{ secrets.LOAD_TEST_HOST }}" \
+            -JUSERS=5 \
+            -JRAMP=5 \
+            -l results/results.jtl
+
+      # Step 8: Display Deployment Message
       - name: Display Deployment Message
-        run: echo "GITHUB Action Workflow executed successfully"
+        run: echo "GitHub Action Workflow executed successfully"
+
+      # Step 9: Upload JMeter Results
+      - name: Upload JMeter Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-test-results
+          path: results/
+          if-no-files-found: warn
+
+      # Step 10: Finish
+      - name: Workflow Completed
+        run: echo "Devop Lab Workflow completed successfully"
