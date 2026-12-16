@@ -60,20 +60,27 @@ jobs:
             exit 1
           fi
 
+     
       # Step 7: Run JMeter Load Test
       - name: Run JMeter Load Test
-        if: ${{ secrets.LOAD_TEST_HOST != '' }}
+        env:
+          LOAD_TEST_HOST: ${{ secrets.LOAD_TEST_HOST }}
+        if: ${{ env.LOAD_TEST_HOST != '' }}
         run: |
+          mkdir -p results
+
           jmeter -n \
             -t jmeter/load-test.jmx \
-            -JTARGET_HOST="${{ secrets.LOAD_TEST_HOST }}" \
+            -JTARGET_HOST="$LOAD_TEST_HOST" \
             -JUSERS=5 \
             -JRAMP=5 \
             -l results/results.jtl
 
       # Step 8: Display Deployment Message
       - name: Display Deployment Message
-        run: echo "GitHub Action Workflow executed successfully"
+        run: |
+          echo "Deployment completed successfully!"
+
 
       # Step 9: Upload JMeter Results
       - name: Upload JMeter Results
