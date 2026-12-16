@@ -15,26 +15,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Checkout Repository
+      # Step 1: Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # Step 2: Debug index.html
-      - name: Debug index.html
+      # Step 2: Check HTML file
+      - name: Check HTML File
         run: |
-          echo "Current directory:"
-          pwd
-
-          echo "Repository files:"
-          ls -la
-
-          echo "Find index.html:"
-          find . -name "index.html"
-
           if [ -f index.html ]; then
-            echo "SUCCESS: index.html found"
+            echo "HTML FILE FOUND SUCCESSFULLY"
           else
-            echo "ERROR: index.html not found"
+            echo "HTML FILE NOT FOUND"
             exit 1
           fi
 
@@ -47,37 +38,30 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y default-jdk jmeter
-
-          echo "Java installed successfully"
           java -version
-
-          echo "JMeter installed successfully"
           jmeter --version
 
-      # Step 5: Create Results Folder
+      # Step 5: Prepare results folder
       - name: Prepare Results
         run: mkdir -p results
 
-      # Step 6: Check JMeter Test File
+      # Step 6: Check JMeter test file
       - name: Check JMeter Test File
         run: |
           if [ -f jmeter/load-test.jmx ]; then
             echo "JMeter test file found"
           else
-            echo "JMeter test file not found"
-            echo "Available JMeter files:"
-            find jmeter -type f
+            echo "JMeter test file missing"
             exit 1
           fi
 
-      # Step 7: Run JMeter Load Test
+            # Step 7: Run JMeter Load Test
       - name: Run JMeter Load Test
         env:
           LOAD_TEST_HOST: ${{ secrets.LOAD_TEST_HOST }}
         run: |
           if [ -z "$LOAD_TEST_HOST" ]; then
-            echo "LOAD_TEST_HOST secret is missing."
-            echo "Skipping JMeter load test."
+            echo "LOAD_TEST_HOST secret is missing. Skipping test."
             exit 0
           fi
 
@@ -90,12 +74,11 @@ jobs:
             -JRAMP=5 \
             -l results/results.jtl
 
-      # Step 8: Display Deployment Message
+      # Step 8: Display deployment message
       - name: Display Deployment Message
-        run: |
-          echo "Deployment completed successfully!"
+        run: echo "GitHub Action Workflow executed successfully"
 
-      # Step 9: Upload JMeter Results
+      # Step 9: Upload JMeter results
       - name: Upload JMeter Results
         if: always()
         uses: actions/upload-artifact@v4
@@ -104,6 +87,6 @@ jobs:
           path: results/
           if-no-files-found: warn
 
-      # Step 10: Workflow Completed
+      # Step 10: Finish
       - name: Workflow Completed
         run: echo "Devop Lab Workflow completed successfully"
