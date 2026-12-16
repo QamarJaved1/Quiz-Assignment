@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -20,13 +19,22 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # Step 2: Check HTML File
-      - name: Check HTML File
+      # Step 2: Debug index.html
+      - name: Debug index.html
         run: |
+          echo "Current directory:"
+          pwd
+
+          echo "Repository files:"
+          ls -la
+
+          echo "Find index.html:"
+          find . -name "index.html"
+
           if [ -f index.html ]; then
-            echo "HTML FILE FOUND SUCCESSFULLY"
+            echo "SUCCESS: index.html found"
           else
-            echo "HTML FILE NOT FOUND"
+            echo "ERROR: index.html not found"
             exit 1
           fi
 
@@ -57,16 +65,22 @@ jobs:
             echo "JMeter test file found"
           else
             echo "JMeter test file not found"
+            echo "Available JMeter files:"
+            find jmeter -type f
             exit 1
           fi
 
-     
       # Step 7: Run JMeter Load Test
       - name: Run JMeter Load Test
         env:
           LOAD_TEST_HOST: ${{ secrets.LOAD_TEST_HOST }}
-        if: ${{ env.LOAD_TEST_HOST != '' }}
         run: |
+          if [ -z "$LOAD_TEST_HOST" ]; then
+            echo "LOAD_TEST_HOST secret is missing."
+            echo "Skipping JMeter load test."
+            exit 0
+          fi
+
           mkdir -p results
 
           jmeter -n \
@@ -81,7 +95,6 @@ jobs:
         run: |
           echo "Deployment completed successfully!"
 
-
       # Step 9: Upload JMeter Results
       - name: Upload JMeter Results
         if: always()
@@ -91,6 +104,6 @@ jobs:
           path: results/
           if-no-files-found: warn
 
-      # Step 10: Finish
+      # Step 10: Workflow Completed
       - name: Workflow Completed
         run: echo "Devop Lab Workflow completed successfully"
