@@ -18,8 +18,8 @@ jobs:
       # Step 1: Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
-
-          - name: Debug and Find HTML File
+       # Step 2: Checkout File
+      - name: Debug and Find HTML File
         run: |
           echo "Current directory:"
           pwd
