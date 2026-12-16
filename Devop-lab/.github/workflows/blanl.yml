@@ -55,13 +55,21 @@ jobs:
             exit 1
           fi
 
-      # Step 7: Run JMeter load test
+            # Step 7: Run JMeter Load Test
       - name: Run JMeter Load Test
-        if: ${{ secrets.LOAD_TEST_HOST != '' }}
+        env:
+          LOAD_TEST_HOST: ${{ secrets.LOAD_TEST_HOST }}
         run: |
+          if [ -z "$LOAD_TEST_HOST" ]; then
+            echo "LOAD_TEST_HOST secret is missing. Skipping test."
+            exit 0
+          fi
+
+          mkdir -p results
+
           jmeter -n \
             -t jmeter/load-test.jmx \
-            -JTARGET_HOST="${{ secrets.LOAD_TEST_HOST }}" \
+            -JTARGET_HOST="$LOAD_TEST_HOST" \
             -JUSERS=5 \
             -JRAMP=5 \
             -l results/results.jtl
